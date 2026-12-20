@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Southern Maine Fine Wine and Craft Beer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6efe4,#1d1512);--card:light-dark(#fffdf9,#2a201b);--ink:light-dark(#1a1410,#f4ead9);--soft:light-dark(#5c4a3c,#c9b8a6);--red:light-dark(#9b2f1f,#e0735f);--band:#7a2417;--gold:light-dark(#7d5510,#d9a94a);--line:light-dark(#e6d9c6,#3d3029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.top{background:var(--band);color:#fbefe6;padding:34px 0 30px}
+.top h1{font-size:clamp(38px,7vw,56px)}
+.top p{margin:6px 0 0;color:#f1d3c8;max-width:60ch}
+.prev{font-size:13px;color:var(--soft);margin:14px 0 0}
+.gate{max-width:420px;margin:42px auto;padding:26px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.gate h2{font-size:30px;margin-bottom:6px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button.quiet{background:transparent;color:var(--red);border:1px solid var(--red)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.err{color:var(--red);min-height:1.4em;margin:8px 0 0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:26px 0}
+.app{display:flex;flex-direction:column;gap:8px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;min-height:170px}
+.app:hover{border-color:var(--red)}
+.app h2{font-size:30px;color:var(--red)}
+.app p{margin:0;color:var(--soft)}
+.app .go{margin-top:auto;font-weight:700;color:var(--ink)}
+.app.soon{border-style:dashed;min-height:0}
+.app.soon h2{color:var(--gold);font-size:26px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:30px}
+.row h2{font-size:34px}
+.note{font-size:14px;color:var(--soft)}
+footer{padding:30px 0 40px;color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Southern Maine Fine Wine and Craft Beer</h1>
+<p>The team's apps, notes and tools in one place.</p>
+</div></header>
+
+<main class="wrap">
+<section id="gate" class="gate">
+<h2>Team code</h2>
+<p class="note">The same code you use in the team apps. Your phone remembers it.</p>
+<form id="f">
+<label for="code">Team code</label>
+<input id="code" type="password" autocomplete="off" inputmode="text">
+<p class="err" id="err" role="alert"></p>
+<button type="submit">Open</button>
+</form>
+</section>
+
+<section id="home" hidden>
+<div class="row"><h2>Your apps</h2><button class="quiet" id="lock">Lock this phone</button></div>
+<div class="grid" id="apps"></div>
+<p class="note" id="copied" role="status"></p>
+<div class="row"><h2>Coming later</h2></div>
+<p class="note">Ideas for sections to add once the site is up. Nothing here is built yet.</p>
+<div class="grid" id="soon"></div>
+</section>
+</main>
+
+<footer><div class="wrap">For the Southern Maine Fine Wine and Craft Beer team. Questions about the apps go to Dan.</div></footer>
+
+<script>
+{
+  // Settings: the route notes script checks the team code. Change this link when route notes moves.
+  const CHECK_URL = 'https://script.google.com/macros/s/AKfycbwq-8HXdQvAhz6WvrylYpXmTjsCio0TqEarCBLqPLVWjn4c1TX4Cqjw68QOwjchvRB9/exec';
+  const apps = [
+    {t:'Draft Lines', d:'Log line cleanings and send service requests to Draft Services.', u:'https://dtoolan8191.github.io/Draft-Lines/'},
+    {t:'Route notes', d:'Account notes, follow-ups and manager notes for every route.', u:'https://dtoolan8191.github.io/Draft-Lines/route-notes/'},
+    {t:'Coca-Cola setup', d:'Request a new Coca-Cola account setup and follow each stage.', u:''},
+    {t:'Supplier market work', d:'The page suppliers use to log their visits. Copy the link to send it.', u:'https://dtoolan8191.github.io/Draft-Lines/route-notes/supplier/', copy:true}
+  ];
+  const soon = [
+    {t:'Price changes', d:'This month\u2019s price book changes, with the case and bottle effect.'},
+    {t:'Team news', d:'Short updates from Dan: focus items, programs and deadlines.'},
+    {t:'Wine notes and training', d:'Tasting notes, selling points and supplier decks.'},
+    {t:'Delivery requests', d:'The Westbrook delivery and return cage forms.'}
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const $ = id => document.getElementById(id);
+  $('apps').innerHTML = apps.map((a, i) => a.copy
+    ? `<div class="app"><h2>${esc(a.t)}</h2><p>${esc(a.d)}</p><a class="go" href="${esc(a.u)}" target="_blank" rel="noopener">Open \u2192</a><button type="button" class="quiet" data-copy="${i}">Copy link</button></div>`
+    : a.u
+    ? `<a class="app" href="${esc(a.u)}" target="_blank" rel="noopener"><h2>${esc(a.t)}</h2><p>${esc(a.d)}</p><span class="go">Open \u2192</span></a>`
+    : `<div class="app"><h2>${esc(a.t)}</h2><p>${esc(a.d)}</p><span class="go">Link added after the move</span></div>`).join('');
+  $('soon').innerHTML = soon.map(a => `<div class="app soon"><h2>${esc(a.t)}</h2><p>${esc(a.d)}</p></div>`).join('');
+
+  const KEY = 'hub_code';
+  const get = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+  const set = v => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} };
+  const show = open => { $('gate').hidden = open; $('home').hidden = !open; };
+
+  const check = async v => {
+    const r = await fetch(CHECK_URL + '?action=load&code=' + encodeURIComponent(v));
+    const j = await r.json();
+    if (j.ok) return '';
+    return j.error === 'wrong_code' ? 'That team code did not work.' : String(j.error || 'Something went wrong. Try again.');
+  };
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = $('code').value.trim();
+    if (v.length < 4) { $('err').textContent = 'That code is too short. Try again.'; return; }
+    const b = e.target.querySelector('button'); b.disabled = true; $('err').textContent = 'Checking\u2026';
+    try {
+      const msg = await check(v);
+      if (msg) { $('err').textContent = msg; return; }
+      $('err').textContent = ''; set(v); $('code').value = ''; show(true);
+    } catch (x) { $('err').textContent = 'Could not reach the team sheet. Check your connection and try again.'; }
+    finally { b.disabled = false; }
+  });
+  $('lock').addEventListener('click', () => { set(''); show(false); });
+  $('apps').addEventListener('click', e => {
+    const b = e.target.closest('[data-copy]'); if (!b) return;
+    const u = apps[+b.dataset.copy].u;
+    navigator.clipboard.writeText(u).then(() => { $('copied').textContent = 'Supplier page link copied.'; })
+      .catch(() => { $('copied').textContent = 'Copy didn\u2019t work here. The link is ' + u; });
+  });
+  show(get().length >= 4);
+}
+</script>
+</body>
+</html>
