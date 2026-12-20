@@ -149,7 +149,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   $('mail').addEventListener('click', () => {
     if (!check()) return;
     const subject = 'Delivery change request: ' + v('name') + ' #' + v('acct');
-    location.href = 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines());
+    location.href = 'mailto:dtoolan@pinestatetrading.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines());
   });
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
