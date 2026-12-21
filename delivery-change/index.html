@@ -93,14 +93,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <p class="err" id="err" role="alert"></p>
 <div class="btns">
 <button type="button" id="mail">Email it</button>
-<button type="button" class="quiet" id="pdf">Print or save as PDF</button>
+<button type="button" class="quiet" id="pdf">Save as PDF</button>
+<button type="button" class="quiet" id="print">Print</button>
 <button type="button" class="quiet" id="clear">Start a new one</button>
 </div>
+<p class="note" id="pdfnote" role="status"></p>
 <p class="note">Your answers stay on this phone until you start a new one. Nothing is sent until you send the email yourself.</p>
 </form>
 </main>
 
 <div id="sheet"></div>
+<script src="jspdf.umd.min.js"></script>
 
 <script>
 {
@@ -154,7 +157,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const f = (label, val) => `<div class="f"><b>${esc(label)}</b><span>${esc(val)}</span></div>`;
-  $('pdf').addEventListener('click', () => {
+  $('print').addEventListener('click', () => {
     if (!check()) return;
     $('sheet').innerHTML = `<h1>DELIVERY CHANGE REQUEST</h1>
       <h3>ACCOUNT INFO</h3>
@@ -175,6 +178,60 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="r">${f('New Route #:', '')}${f('Start Date:', '')}</div>
       <p class="rev">Revised: 5/2/18</p>`;
     window.print();
+  });
+
+  // Builds a real PDF file, so it works on iPhone, iPad and home-screen shortcuts where printing doesn't.
+  const buildPdf = () => {
+    const doc = new window.jspdf.jsPDF({unit: 'pt', format: 'letter'});
+    const L = 54, R = 558; let y = 60;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(17);
+    doc.text('DELIVERY CHANGE REQUEST', 306, y, {align: 'center'}); y += 30;
+    const head = t => { doc.setFillColor(221, 221, 221); doc.rect(L, y - 12, R - L, 17, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text(t, L + 6, y); y += 26; };
+    const field = (label, val, x1, x2) => {
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text(label, x1, y);
+      const lx = x1 + doc.getTextWidth(label) + 6;
+      doc.setDrawColor(0); doc.setLineWidth(.6); doc.line(lx, y + 3, x2, y + 3);
+      doc.setFont('helvetica', 'normal');
+      const lines = val ? doc.splitTextToSize(String(val), x2 - lx - 4) : [];
+      lines.forEach((t, i) => { if (i) { y += 16; doc.line(x1, y + 3, x2, y + 3); doc.text(t, x1 + 4, y); } else doc.text(t, lx + 4, y); });
+    };
+    const row = (...pairs) => { const w = (R - L) / pairs.length; let start = y; let end = y; pairs.forEach(([a, b], i) => { y = start; field(a, b, L + i * w + (i ? 10 : 0), L + (i + 1) * w); end = Math.max(end, y); }); y = end + 24; };
+    head('ACCOUNT INFO');
+    row(['Date of Request:', fmt(v('date'))]);
+    row(['Account #:', v('acct')], ['Account Name:', v('name')]);
+    row(['Account Address:', v('addr')]);
+    head('REQUEST INFO');
+    row(['Sales Representative Requesting Change:', v('rep')]);
+    row(['Change:', kind() + (kind() === 'Seasonal' ? ' (' + fmt(v('from')) + ' to ' + fmt(v('to')) + ')' : '')]);
+    row(['Reason for Change:', v('why')]);
+    row(['Current Call Day:', v('cc')], ['Current Delivery Day:', v('cd')]);
+    row(['Requested Call Day:', v('rc')], ['Requested Delivery Day:', v('rd')]);
+    head('APPROVAL');
+    row(['1: Sales Management Approval:', '']);
+    row(['Comments:', '']); row(['', '']);
+    row(['2: Operations Management Approval:', '']);
+    row(['Comments:', '']); row(['', '']);
+    row(['New Route #:', ''], ['Start Date:', '']);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text('Revised: 5/2/18', R, 750, {align: 'right'});
+    return doc;
+  };
+  const fileName = () => ('Delivery change request - ' + (v('name') || 'account') + ' - ' + fmt(v('date')).replace(/\//g, '-') + '.pdf').replace(/[\\:*?"<>|]/g, '');
+  $('pdf').addEventListener('click', () => {
+    if (!check()) return;
+    if (!window.jspdf) { $('pdfnote').textContent = 'The PDF maker did not load. Check your connection, reload the page and try again, or use Print.'; return; }
+    const blob = buildPdf().output('blob');
+    const file = new File([blob], fileName(), {type: 'application/pdf'});
+    const download = () => {
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      $('pdfnote').textContent = 'PDF saved. Look in your Downloads.';
+    };
+    if (navigator.canShare && navigator.canShare({files: [file]})) {
+      navigator.share({files: [file], title: file.name})
+        .then(() => { $('pdfnote').textContent = 'PDF ready. You picked where it went.'; })
+        .catch(e => { if (e && e.name === 'AbortError') return; download(); });
+    } else download();
   });
 
   $('clear').addEventListener('click', () => {
